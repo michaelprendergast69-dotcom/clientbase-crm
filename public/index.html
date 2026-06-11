@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ClientBase CRM</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg-primary: #ffffff; --bg-secondary: #f5f5f4; --bg-tertiary: #eeece8;
+    --bg-success: #eaf3de; --bg-danger: #fcebeb; --bg-info: #e6f1fb; --bg-warning: #faeeda;
+    --text-primary: #1a1a18; --text-secondary: #6b6b66; --text-tertiary: #9a9a94;
+    --text-success: #3b6d11; --text-danger: #a32d2d; --text-info: #185fa5; --text-warning: #854f0b;
+    --border: rgba(0,0,0,0.12); --border-md: rgba(0,0,0,0.22);
+    --radius-md: 8px; --radius-lg: 12px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #1c1c1a; --bg-secondary: #252523; --bg-tertiary: #2e2e2b;
+      --bg-success: #1a2e0a; --bg-danger: #2e1010; --bg-info: #0c2442; --bg-warning: #2e1e04;
+      --text-primary: #eeecea; --text-secondary: #9a9a94; --text-tertiary: #666660;
+      --text-success: #97c459; --text-danger: #f09595; --text-info: #85b7eb; --text-warning: #fac775;
+      --border: rgba(255,255,255,0.1); --border-md: rgba(255,255,255,0.2);
+    }
+  }
+  body { font-family: var(--font); background: var(--bg-tertiary); display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; color: var(--text-primary); }
+  .app-shell { display: flex; width: 100%; max-width: 1140px; height: 740px; border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-primary); box-shadow: 0 4px 32px rgba(0,0,0,0.08); }
+  .sidebar { width: 215px; flex-shrink: 0; border-right: 0.5px solid var(--border); background: var(--bg-secondary); display: flex; flex-direction: column; }
+  .logo { padding: 16px; border-bottom: 0.5px solid var(--border); font-size: 15px; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 9px; }
+  .logo i { font-size: 18px; color: var(--text-info); }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 16px; font-size: 13px; cursor: pointer; color: var(--text-secondary); border-left: 2px solid transparent; transition: all 0.12s; user-select: none; }
+  .nav-item:hover { background: var(--bg-primary); color: var(--text-primary); }
+  .nav-item.active { color: var(--text-info); border-left-color: #185fa5; background: var(--bg-primary); font-weight: 500; }
+  .nav-item i { font-size: 16px; }
+  .nav-spacer { flex: 1; }
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+  .topbar { padding: 11px 16px; border-bottom: 0.5px solid var(--border); display: flex; align-items: center; gap: 9px; background: var(--bg-primary); }
+  .topbar input[type="text"] { flex: 1; font-size: 13px; padding: 7px 11px; border: 0.5px solid var(--border); border-radius: var(--radius-md); background: var(--bg-secondary); color: var(--text-primary); outline: none; font-family: var(--font); }
+  .topbar input[type="text"]:focus { border-color: #185fa5; box-shadow: 0 0 0 3px rgba(24,95,165,0.12); }
+  .btn { font-size: 12px; padding: 7px 13px; border: 0.5px solid var(--border-md); border-radius: var(--radius-md); background: transparent; cursor: pointer; color: var(--text-primary); display: inline-flex; align-items: center; gap: 5px; font-family: var(--font); transition: background 0.1s; }
+  .btn:hover { background: var(--bg-secondary); }
+  .btn-primary { background: #185fa5; color: #fff; border-color: #185fa5; }
+  .btn-primary:hover { background: #0c447c; }
+  .btn-primary:disabled { background: #888; border-color: #888; cursor: not-allowed; }
+  .btn-ai { color: var(--text-info); border-color: #185fa5; }
+  .content { flex: 1; overflow-y: auto; padding: 16px; }
+  .stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 9px; margin-bottom: 16px; }
+  .stat { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 11px 13px; }
+  .stat .lbl { font-size: 10px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .stat .val { font-size: 22px; font-weight: 600; color: var(--text-primary); }
+  .section-hd { font-size: 11px; font-weight: 500; color: var(--text-secondary); margin-bottom: 9px; text-transform: uppercase; letter-spacing: 0.05em; }
+  table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+  .tbl th { text-align: left; padding: 8px 10px; color: var(--text-secondary); font-weight: 500; border-bottom: 0.5px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .tbl td { padding: 10px; border-bottom: 0.5px solid var(--border); color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tbl tr:hover td { background: var(--bg-secondary); cursor: pointer; }
+  .tbl tr.selected td { background: var(--bg-info); }
+  .av { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; margin-right: 8px; vertical-align: middle; flex-shrink: 0; }
+  .name-c { display: flex; align-items: center; }
+  .badge { font-size: 10px; padding: 2px 8px; border-radius: 100px; font-weight: 500; }
+  .b-active { background: var(--bg-success); color: var(--text-success); }
+  .b-prospect { background: var(--bg-warning); color: var(--text-warning); }
+  .b-inactive { background: var(--bg-secondary); color: var(--text-secondary); }
+  .detail-panel { width: 275px; flex-shrink: 0; border-left: 0.5px solid var(--border); display: flex; flex-direction: column; overflow-y: auto; background: var(--bg-primary); }
+  .empty-d { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-tertiary); font-size: 12px; gap: 8px; padding: 24px; text-align: center; }
+  .empty-d i { font-size: 32px; }
+  .d-hdr { padding: 16px; border-bottom: 0.5px solid var(--border); text-align: center; }
+  .d-av { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; margin: 0 auto 10px; }
+  .d-name { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+  .d-role { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+  .d-sec { padding: 11px 14px; border-bottom: 0.5px solid var(--border); }
+  .d-sec-t { font-size: 10px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; font-weight: 500; }
+  .d-row { display: flex; align-items: flex-start; gap: 7px; margin-bottom: 7px; font-size: 12px; }
+  .d-row i { font-size: 14px; color: var(--text-secondary); flex-shrink: 0; margin-top: 1px; }
+  .act-btn { width: 100%; text-align: left; padding: 8px 14px; font-size: 12px; border: none; background: transparent; cursor: pointer; color: var(--text-primary); display: flex; align-items: center; gap: 8px; font-family: var(--font); transition: background 0.1s; }
+  .act-btn:hover { background: var(--bg-secondary); }
+  .act-btn.danger { color: var(--text-danger); }
+  .view { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+  .view.active { display: flex; }
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); align-items: center; justify-content: center; z-index: 100; }
+  .modal-bg.open { display: flex; }
+  .modal { background: var(--bg-primary); border-radius: var(--radius-lg); padding: 22px; width: 440px; border: 0.5px solid var(--border); max-height: 90vh; overflow-y: auto; }
+  .modal h2 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .modal-sub { font-size: 12px; color: var(--text-secondary); margin-bottom: 16px; }
+  .fr { margin-bottom: 12px; }
+  .fr label { font-size: 11px; color: var(--text-secondary); display: block; margin-bottom: 4px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+  .fr input, .fr select, .fr textarea { width: 100%; font-size: 13px; padding: 8px 10px; border: 0.5px solid var(--border-md); border-radius: var(--radius-md); background: var(--bg-secondary); color: var(--text-primary); font-family: var(--font); outline: none; }
+  .fr input:focus, .fr select:focus, .fr textarea:focus { border-color: #185fa5; box-shadow: 0 0 0 3px rgba(24,95,165,0.12); }
+  .fr textarea { height: 100px; resize: vertical; }
+  .m-acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .drop-zone { border: 1.5px dashed var(--border-md); border-radius: var(--radius-md); padding: 24px; text-align: center; cursor: pointer; margin-bottom: 12px; color: var(--text-secondary); font-size: 13px; transition: background 0.15s; }
+  .drop-zone:hover, .drop-zone.drag { background: var(--bg-secondary); }
+  .drop-zone i { font-size: 28px; display: block; margin-bottom: 8px; color: var(--text-info); }
+  .ai-status { font-size: 12px; color: var(--text-secondary); padding: 6px 0; display: none; align-items: center; gap: 7px; }
+  .ai-status.show { display: flex; }
+  .spinner { width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: #185fa5; border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .preview-wrap { overflow-x: auto; max-height: 200px; overflow-y: auto; border: 0.5px solid var(--border); border-radius: var(--radius-md); }
+  .preview-wrap table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .preview-wrap th { padding: 6px 8px; background: var(--bg-secondary); border-bottom: 0.5px solid var(--border); color: var(--text-secondary); font-weight: 500; text-align: left; position: sticky; top: 0; }
+  .preview-wrap td { padding: 6px 8px; border-bottom: 0.5px solid var(--border); color: var(--text-primary); white-space: nowrap; }
+  .pipeline-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 10px; }
+  .pipeline-col { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 12px; min-height: 200px; }
+  .pipeline-card { background: var(--bg-primary); border: 0.5px solid var(--border); border-radius: var(--radius-md); padding: 10px; margin-bottom: 8px; cursor: pointer; font-size: 12px; transition: border-color 0.1s; }
+  .pipeline-card:hover { border-color: var(--border-md); }
+  .task-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 0.5px solid var(--border); font-size: 13px; }
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--bg-primary); border: 0.5px solid var(--border); border-radius: var(--radius-md); padding: 10px 16px; font-size: 13px; color: var(--text-success); display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.12); z-index: 200; transform: translateY(80px); opacity: 0; transition: all 0.25s; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="sidebar">
+    <div class="logo"><i class="ti ti-building"></i> ClientBase</div>
+    <div class="nav-item active" onclick="setNav('clients',this)"><i class="ti ti-users"></i> Clients</div>
+    <div class="nav-item" onclick="setNav('import',this)"><i class="ti ti-upload"></i> AI import</div>
+    <div class="nav-item" onclick="setNav('pipeline',this)"><i class="ti ti-layout-kanban"></i> Pipeline</div>
+    <div class="nav-item" onclick="setNav('tasks',this)"><i class="ti ti-checklist"></i> Tasks</div>
+    <div class="nav-spacer"></div>
+    <div class="nav-item" style="margin-bottom:8px"><i class="ti ti-settings"></i> Settings</div>
+  </div>
+
+  <div class="main">
+    <div id="view-clients" class="view active">
+      <div class="topbar">
+        <input type="text" id="searchInput" placeholder="Search clients..." oninput="filterClients()" />
+        <button class="btn" onclick="openAddModal()"><i class="ti ti-plus"></i> Add client</button>
+        <button class="btn btn-ai" onclick="setNav('import',document.querySelectorAll('.nav-item')[1])"><i class="ti ti-sparkles"></i> AI import</button>
+      </div>
+      <div class="content">
+        <div class="stats" id="statsRow"></div>
+        <div class="section-hd">All clients</div>
+        <table class="tbl">
+          <thead><tr>
+            <th style="width:27%">Name</th>
+            <th style="width:22%">Company</th>
+            <th style="width:13%">Status</th>
+            <th style="width:14%">Value</th>
+            <th style="width:24%">Last contact</th>
+          </tr></thead>
+          <tbody id="clientBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="view-import" class="view">
+      <div class="topbar">
+        <span style="font-size:14px;font-weight:500">AI import</span>
+        <span style="flex:1"></span>
+        <span style="font-size:12px;color:var(--text-secondary)">Paste or upload any client data — AI extracts and sorts automatically</span>
+      </div>
+      <div class="content">
+        <div style="max-width:580px">
+          <div class="drop-zone" id="dropZone"
+            onclick="document.getElementById('fileIn').click()"
+            ondragover="event.preventDefault();this.classList.add('drag')"
+            ondragleave="this.classList.remove('drag')"
+            ondrop="handleDrop(event)">
+            <i class="ti ti-file-upload"></i>
+            Drop a CSV or text file here, or click to browse
+            <input type="file" id="fileIn" accept=".csv,.txt" style="display:none" onchange="handleFile(event)" />
+          </div>
+          <div style="text-align:center;font-size:11px;color:var(--text-secondary);margin:-4px 0 12px">or paste raw data below</div>
+          <div class="fr">
+            <textarea id="pasteArea" placeholder="Paste any client data — CSV rows, spreadsheet data, contact lists, business card text, email signatures..."></textarea>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-primary" id="importBtn" onclick="runAIImport()"><i class="ti ti-sparkles"></i> Sort with AI</button>
+            <div class="ai-status" id="aiStatus"><div class="spinner"></div><span id="aiMsg">Analyzing...</span></div>
+          </div>
+          <div id="previewArea" style="margin-top:16px"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-pipeline" class="view">
+      <div class="content" style="padding-top:18px">
+        <div class="section-hd">Pipeline board</div>
+        <div class="pipeline-grid" id="pipelineGrid"></div>
+      </div>
+    </div>
+
+    <div id="view-tasks" class="view">
+      <div class="content" style="padding-top:18px">
+        <div class="section-hd">Open tasks</div>
+        <div id="tasksContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-panel">
+    <div class="empty-d" id="emptyD"><i class="ti ti-user-circle"></i><span>Select a client to view details</span></div>
+    <div id="clientDetail"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="addModal">
+  <div class="modal">
+    <h2>Add client</h2>
+    <p class="modal-sub">Enter contact details manually</p>
+    <div class="fr"><label>Full name *</label><input type="text" id="f-name" placeholder="Jane Smith" /></div>
+    <div class="fr"><label>Company *</label><input type="text" id="f-company" placeholder="Acme Corp" /></div>
+    <div class="fr"><label>Job title</label><input type="text" id="f-role" placeholder="VP of Sales" /></div>
+    <div class="two-col">
+      <div class="fr"><label>Email</label><input type="text" id="f-email" placeholder="jane@acme.com" /></div>
+      <div class="fr"><label>Phone</label><input type="text" id="f-phone" placeholder="+1 555 000 0000" /></div>
+    </div>
+    <div class="two-col">
+      <div class="fr"><label>Status</label>
+        <select id="f-status"><option>Active</option><option>Prospect</option><option>Inactive</option></select>
+      </div>
+      <div class="fr"><label>Deal value ($)</label><input type="text" id="f-value" placeholder="0" /></div>
+    </div>
+    <div class="fr"><label>Notes</label><textarea id="f-notes" placeholder="Any notes about this client..."></textarea></div>
+    <div class="m-acts">
+      <button class="btn" onclick="closeAddModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="addClientManual()">Add client</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i class="ti ti-circle-check"></i><span id="toastMsg"></span></div>
+
+<script>
+const COLS=[{bg:'#E6F1FB',tx:'#185FA5'},{bg:'#E1F5EE',tx:'#0F6E56'},{bg:'#FAEEDA',tx:'#854F0B'},{bg:'#FBEAF0',tx:'#993556'},{bg:'#EEEDFE',tx:'#534AB7'},{bg:'#FAECE7',tx:'#993C1D'}];
+let clients=[
+  {id:1,name:'Sarah Johnson',company:'TechVentures Inc',email:'sarah@techventures.com',phone:'+1 (415) 555-0191',status:'Active',value:48000,last:'Today',role:'VP of Sales',notes:'Key decision maker. Interested in enterprise plan.'},
+  {id:2,name:'Marcus Lee',company:'Growfast Digital',email:'m.lee@growfast.io',phone:'+1 (212) 555-0148',status:'Active',value:22500,last:'2 days ago',role:'CEO',notes:'Prefers email. Renewal in 3 months.'},
+  {id:3,name:'Priya Nair',company:'Horizon Analytics',email:'priya.nair@horizon.ai',phone:'+1 (650) 555-0173',status:'Prospect',value:15000,last:'1 week ago',role:'Head of Data',notes:'Demo scheduled for Tuesday.'},
+  {id:4,name:'Tom Reeves',company:'BluePeak Studios',email:'tom@bluepeak.co',phone:'+1 (310) 555-0129',status:'Active',value:31000,last:'3 days ago',role:'Creative Director',notes:'Expansion pending budget approval.'},
+  {id:5,name:'Yuki Tanaka',company:'Nexum Robotics',email:'y.tanaka@nexum.com',phone:'+1 (408) 555-0165',status:'Prospect',value:60000,last:'Yesterday',role:'CTO',notes:'High-value prospect. In active evaluation phase.'},
+];
+let nextId=6, selectedId=null;
+
+function initials(n){return n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase()}
+function col(id){return COLS[(id-1)%COLS.length]}
+function badge(s){
+  if(s==='Active') return `<span class="badge b-active">Active</span>`;
+  if(s==='Prospect') return `<span class="badge b-prospect">Prospect</span>`;
+  return `<span class="badge b-inactive">Inactive</span>`;
+}
+function renderStats(){
+  const tot=clients.length,act=clients.filter(c=>c.status==='Active').length,pro=clients.filter(c=>c.status==='Prospect').length;
+  const rev=clients.filter(c=>c.status==='Active').reduce((a,c)=>a+c.value,0);
+  document.getElementById('statsRow').innerHTML=`
+    <div class="stat"><div class="lbl">Total clients</div><div class="val">${tot}</div></div>
+    <div class="stat"><div class="lbl">Active</div><div class="val">${act}</div></div>
+    <div class="stat"><div class="lbl">Prospects</div><div class="val">${pro}</div></div>
+    <div class="stat"><div class="lbl">Pipeline</div><div class="val">$${Math.round(rev/1000)}k</div></div>`;
+}
+function renderTable(list){
+  document.getElementById('clientBody').innerHTML=list.map(c=>{
+    const cl=col(c.id),sel=c.id===selectedId?' class="selected"':'';
+    return `<tr${sel} onclick="selectClient(${c.id})">
+      <td><div class="name-c"><div class="av" style="background:${cl.bg};color:${cl.tx}">${initials(c.name)}</div>${c.name}</div></td>
+      <td style="color:var(--text-secondary)">${c.company}</td>
+      <td>${badge(c.status)}</td>
+      <td>$${c.value.toLocaleString()}</td>
+      <td style="color:var(--text-secondary)">${c.last}</td>
+    </tr>`;
+  }).join('');
+}
+function filterClients(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  renderTable(clients.filter(c=>c.name.toLowerCase().includes(q)||c.company.toLowerCase().includes(q)||c.status.toLowerCase().includes(q)));
+}
+function selectClient(id){
+  selectedId=id;
+  const c=clients.find(x=>x.id===id),cl=col(c.id);
+  document.getElementById('emptyD').style.display='none';
+  document.getElementById('clientDetail').innerHTML=`
+    <div class="d-hdr">
+      <div class="d-av" style="background:${cl.bg};color:${cl.tx}">${initials(c.name)}</div>
+      <div class="d-name">${c.name}</div>
+      <div class="d-role">${c.role||'—'} · ${c.company}</div>
+      <div style="margin-top:8px">${badge(c.status)}</div>
+    </div>
+    <div class="d-sec"><div class="d-sec-t">Contact info</div>
+      <div class="d-row"><i class="ti ti-mail"></i><span>${c.email||'—'}</span></div>
+      <div class="d-row"><i class="ti ti-phone"></i><span>${c.phone||'—'}</span></div>
+      <div class="d-row"><i class="ti ti-calendar"></i><span style="color:var(--text-secondary)">Last: ${c.last}</span></div>
+    </div>
+    <div class="d-sec"><div class="d-sec-t">Deal</div>
+      <div class="d-row"><i class="ti ti-currency-dollar"></i><span style="font-weight:500">$${c.value.toLocaleString()}</span></div>
+    </div>
+    <div class="d-sec"><div class="d-sec-t">Notes</div>
+      <div style="font-size:12px;color:var(--text-secondary);line-height:1.6">${c.notes||'No notes yet.'}</div>
+    </div>
+    <div style="padding:6px 0">
+      <button class="act-btn" onclick="showToast('Note logged!')"><i class="ti ti-pencil"></i> Log a note</button>
+      <button class="act-btn" onclick="showToast('Follow-up scheduled!')"><i class="ti ti-calendar-plus"></i> Schedule follow-up</button>
+      <button class="act-btn danger" onclick="removeClient(${c.id})"><i class="ti ti-trash"></i> Remove client</button>
+    </div>`;
+  filterClients();
+}
+function removeClient(id){
+  clients=clients.filter(c=>c.id!==id);selectedId=null;
+  document.getElementById('emptyD').style.display='flex';
+  document.getElementById('clientDetail').innerHTML='';
+  renderStats();filterClients();showToast('Client removed');
+}
+function setNav(view,el){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  if(view==='pipeline') renderPipeline();
+  if(view==='tasks') renderTasks();
+}
+function renderPipeline(){
+  const stages=[{key:'Prospect',bg:'#FAEEDA',tx:'#854F0B'},{key:'Active',bg:'#E1F5EE',tx:'#0F6E56'},{key:'Inactive',bg:'#F1EFE8',tx:'#5F5E5A'}];
+  document.getElementById('pipelineGrid').innerHTML=stages.map(s=>{
+    const sc=clients.filter(c=>c.status===s.key);
+    return `<div class="pipeline-col">
+      <div style="margin-bottom:10px"><span class="badge" style="background:${s.bg};color:${s.tx};font-size:11px;padding:3px 10px">${s.key} · ${sc.length}</span></div>
+      ${sc.map(c=>`<div class="pipeline-card" onclick="setNav('clients',document.querySelectorAll('.nav-item')[0]);setTimeout(()=>selectClient(${c.id}),50)">
+        <div style="font-weight:500;margin-bottom:2px">${c.name}</div>
+        <div style="color:var(--text-secondary);font-size:11px">${c.company}</div>
+        <div style="color:var(--text-secondary);font-size:11px;margin-top:4px">$${c.value.toLocaleString()}</div>
+      </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+function renderTasks(){
+  document.getElementById('tasksContainer').innerHTML=clients.slice(0,5).map(c=>`
+    <div class="task-row">
+      <i class="ti ti-circle" style="font-size:18px;color:var(--text-secondary);flex-shrink:0"></i>
+      <div style="flex:1"><div style="font-weight:500">${c.status==='Prospect'?'Send proposal':c.status==='Active'?'Check in on renewal':'Re-engagement outreach'}</div>
+      <div style="font-size:12px;color:var(--text-secondary)">${c.name} · ${c.company}</div></div>
+      <span style="font-size:12px;color:var(--text-secondary)">This week</span>
+    </div>`).join('');
+}
+function openAddModal(){document.getElementById('addModal').classList.add('open')}
+function closeAddModal(){document.getElementById('addModal').classList.remove('open')}
+function addClientManual(){
+  const name=document.getElementById('f-name').value.trim(),company=document.getElementById('f-company').value.trim();
+  if(!name||!company){alert('Name and company are required.');return;}
+  clients.push({id:nextId++,name,company,role:document.getElementById('f-role').value.trim(),email:document.getElementById('f-email').value.trim(),phone:document.getElementById('f-phone').value.trim(),status:document.getElementById('f-status').value,value:parseInt(document.getElementById('f-value').value)||0,last:'Just now',notes:document.getElementById('f-notes').value.trim()});
+  closeAddModal();
+  ['f-name','f-company','f-role','f-email','f-phone','f-value','f-notes'].forEach(id=>document.getElementById(id).value='');
+  renderStats();filterClients();showToast('Client added');
+}
+function handleFile(e){
+  const f=e.target.files[0];if(!f)return;
+  new FileReader().onload=ev=>{document.getElementById('pasteArea').value=ev.target.result};
+  const r=new FileReader();r.onload=ev=>{document.getElementById('pasteArea').value=ev.target.result};r.readAsText(f);
+}
+function handleDrop(e){
+  e.preventDefault();document.getElementById('dropZone').classList.remove('drag');
+  const f=e.dataTransfer.files[0];if(!f)return;
+  const r=new FileReader();r.onload=ev=>{document.getElementById('pasteArea').value=ev.target.result};r.readAsText(f);
+}
+async function runAIImport(){
+  const raw=document.getElementById('pasteArea').value.trim();
+  if(!raw){alert('Paste or upload some data first.');return;}
+  const btn=document.getElementById('importBtn'),status=document.getElementById('aiStatus'),msg=document.getElementById('aiMsg');
+  btn.disabled=true;status.classList.add('show');msg.textContent='Analyzing your data...';
+  document.getElementById('previewArea').innerHTML='';
+  try {
+    const res=await fetch('/api/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rawData:raw})});
+    const data=await res.json();
+    if(data.error){document.getElementById('previewArea').innerHTML=`<p style="font-size:12px;color:var(--text-danger);padding:8px 0">${data.error}</p>`;return;}
+    if(!data.contacts||!data.contacts.length){document.getElementById('previewArea').innerHTML=`<p style="font-size:12px;color:var(--text-secondary);padding:8px 0">No contacts found. Try adding more detail.</p>`;return;}
+    msg.textContent=`Found ${data.contacts.length} contact${data.contacts.length>1?'s':''}. Review below.`;
+    showPreview(data.contacts);
+  } catch(err){
+    document.getElementById('previewArea').innerHTML=`<p style="font-size:12px;color:var(--text-danger);padding:8px 0">Server error. Please try again.</p>`;
+  } finally {btn.disabled=false;}
+}
+function showPreview(contacts){
+  document.getElementById('previewArea').innerHTML=`
+    <div style="font-size:13px;font-weight:500;margin-bottom:9px">${contacts.length} contact${contacts.length>1?'s':''} ready to import</div>
+    <div class="preview-wrap"><table>
+      <thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Status</th><th>Value</th></tr></thead>
+      <tbody>${contacts.map(c=>`<tr>
+        <td>${c.name||'—'}</td><td style="color:var(--text-secondary)">${c.company||'—'}</td>
+        <td style="color:var(--text-secondary)">${c.email||'—'}</td>
+        <td>${badge(c.status||'Prospect')}</td><td>$${(c.value||0).toLocaleString()}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn btn-primary" id="confirmBtn"><i class="ti ti-check"></i> Add all to CRM</button>
+      <button class="btn" onclick="document.getElementById('previewArea').innerHTML='';document.getElementById('pasteArea').value='';document.getElementById('aiStatus').classList.remove('show')">Clear</button>
+    </div>`;
+  document.getElementById('confirmBtn').onclick=()=>confirmImport(contacts);
+}
+function confirmImport(contacts){
+  contacts.forEach(c=>clients.push({id:nextId++,name:c.name||'Unknown',company:c.company||'Unknown',email:c.email||'',phone:c.phone||'',role:c.role||'',status:c.status||'Prospect',value:c.value||0,last:'Just now',notes:c.notes||''}));
+  document.getElementById('previewArea').innerHTML=`<p style="font-size:13px;color:var(--text-success);padding:10px 0;display:flex;align-items:center;gap:6px"><i class="ti ti-circle-check"></i> ${contacts.length} client${contacts.length>1?'s':''} added.</p>`;
+  document.getElementById('pasteArea').value='';document.getElementById('aiStatus').classList.remove('show');
+  renderStats();filterClients();showToast(`${contacts.length} client${contacts.length>1?'s':''} imported`);
+  setTimeout(()=>setNav('clients',document.querySelectorAll('.nav-item')[0]),1200);
+}
+function showToast(msg){
+  const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);
+}
+renderStats();renderTable(clients);
+</script>
+</body>
+</html>
